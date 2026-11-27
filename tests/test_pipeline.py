@@ -1,9 +1,11 @@
 import copy
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import stat
+import subprocess
 import sys
 import tarfile
 import tempfile
@@ -111,6 +113,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(entries["kagari"]["availability"], "not-built")
         self.assertEqual(entries["aosora"]["availability"], "instructions-only")
         self.assertEqual(entries["aosora"]["artifacts"], [])
+        self.assertNotIn("updatedAt", entries["aosora"])
         self.assertEqual(entries["misaka-native"]["originalURL"],
                          read_json(self.root / "catalog/modules/misaka-native.json")["originalURL"])
         self.assertNotIn("originalURL", entries["kenonoke"])
@@ -122,6 +125,32 @@ class CatalogTests(unittest.TestCase):
         self.assertIn((self.root / "site/site-shell.css").read_bytes(),
                       (self.root / "snapshot/catalog.css").read_bytes())
         self.assertTrue((self.root / "snapshot/catalog.js").is_file())
+
+    def test_update_dates_follow_versions_and_instructions(self):
+        def git(*arguments, **kwargs):
+            subprocess.run(["git", "-C", str(self.root), *arguments], check=True, **kwargs)
+
+        def commit(date):
+            git("add", "catalog/modules", "docs")
+            git("-c", "commit.gpgsign=false", "-c", "user.name=Test",
+                "-c", "user.email=test@example.invalid", "commit", "--quiet", "-m", "Fixture update",
+                env={**os.environ, "GIT_AUTHOR_DATE": date, "GIT_COMMITTER_DATE": date})
+
+        git("init", "--quiet")
+        commit("2026-11-01T08:30:00+09:00")
+        self.edit("kagari", lambda value: value.update(revision=value["revision"] + 1))
+        commit("2026-11-02T08:30:00+09:00")
+        self.edit("kagari", lambda value: value.update(displayName="Kagari test label"))
+        (self.root / "docs/aosora.md").write_text("New instructions\n", encoding="utf-8")
+        commit("2026-11-03T08:30:00+09:00")
+        self.edit("yaya-6", lambda value: value.update(revision=value["revision"] + 1))
+
+        with patch("catalog.check_source"):
+            generate(self.root / "snapshot", [], root=self.root)
+        entries = {entry["id"]: entry for entry in read_json(self.root / "snapshot/index.json")["modules"]}
+        self.assertEqual(entries["kagari"]["updatedAt"], "2026-11-01T23:30:00Z")
+        self.assertEqual(entries["aosora"]["updatedAt"], "2026-11-02T23:30:00Z")
+        self.assertNotIn("updatedAt", entries["yaya-6"])
 
     def test_existing_catalog_not_replaced(self):
         destination = self.root / "snapshot"

@@ -21,6 +21,10 @@ on:
         description: SHA-256 of the independently verified preview index
         type: string
         required: false
+      reuse_packages_run:
+        description: Reuse a build's ZIPs and ABI reports for catalog-only staging changes
+        type: string
+        required: false
 
 concurrency:
   group: utatane-modules-${{ github.ref }}
@@ -36,6 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           submodules: recursive
           persist-credentials: false
       - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
@@ -49,6 +54,7 @@ jobs:
 
   packages:
     needs: catalog
+    if: inputs.reuse_packages_run == ''
     runs-on: macos-15
     strategy:
       fail-fast: false
@@ -177,12 +183,52 @@ jobs:
 
   snapshot:
     needs: [catalog, packages, verify-arm, verify-intel]
+    if: >-
+      ${{
+        !cancelled() &&
+        needs.catalog.result == 'success' &&
+        ((inputs.reuse_packages_run == '' &&
+          needs.packages.result == 'success' &&
+          needs.verify-arm.result == 'success' &&
+          needs.verify-intel.result == 'success') ||
+         (inputs.reuse_packages_run != '' && github.event_name == 'workflow_dispatch' &&
+          inputs.channel == 'staging' && github.ref == 'refs/heads/main'))
+      }}
     runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           submodules: recursive
           persist-credentials: false
+      - name: Check the package source run
+        if: inputs.reuse_packages_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_RUN: ${{ inputs.reuse_packages_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PACKAGE_RUN" =~ ^[0-9]+$ ]]
+          workflow_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml" --jq .id)
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PACKAGE_RUN")
+          jq -e --arg repository "$GITHUB_REPOSITORY" --argjson workflow "$workflow_id" '
+            .head_repository.full_name == $repository and .workflow_id == $workflow and
+            .head_branch == "main" and .event == "push" and .status == "completed"
+          ' <<< "$run" >/dev/null
+          source_commit=$(jq -er .head_sha <<< "$run")
+          git merge-base --is-ancestor "$source_commit" "$GITHUB_SHA"
+          git diff --quiet "$source_commit" "$GITHUB_SHA" -- . \
+            ':(exclude).github/workflows/check.yml' ':(exclude)CHANGELOG.md' \
+            ':(exclude)docs/catalog-api.md' ':(exclude)schemas/index.schema.json' \
+            ':(exclude)scripts/catalog.py' ':(exclude)site/' ':(exclude)tests/test_pipeline.py'
+          jobs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$PACKAGE_RUN/jobs" --jq '.jobs[] | select(.conclusion == "success") | .name')
+          grep -Fxq verify-arm <<< "$jobs"
+          grep -Fxq verify-intel <<< "$jobs"
+          grep -Fxq snapshot <<< "$jobs"
       - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
         with:
           version: "0.6.14"
@@ -193,14 +239,20 @@ jobs:
           pattern: modules-universal-zips-*
           merge-multiple: true
           path: dist
+          github-token: ${{ inputs.reuse_packages_run != '' && github.token || '' }}
+          run-id: ${{ inputs.reuse_packages_run || github.run_id }}
       - uses: actions/download-artifact@v8
         with:
           name: modules-abi-intel
           path: build
+          github-token: ${{ inputs.reuse_packages_run != '' && github.token || '' }}
+          run-id: ${{ inputs.reuse_packages_run || github.run_id }}
       - uses: actions/download-artifact@v8
         with:
           name: modules-abi-arm
           path: build
+          github-token: ${{ inputs.reuse_packages_run != '' && github.token || '' }}
+          run-id: ${{ inputs.reuse_packages_run || github.run_id }}
       - name: Generate a self-contained development catalog
         run: uv run --locked python scripts/catalog.py generate --output catalog/generated --package dist/*.zip --abi-report build/abi-x86_64.json --abi-report build/abi-arm64.json
       - name: Verify signing of the complete catalog
@@ -265,7 +317,8 @@ jobs:
           run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$STAGING_RUN")
           jq -e --arg repository "$GITHUB_REPOSITORY" --argjson workflow "$workflow_id" '
             .head_repository.full_name == $repository and .workflow_id == $workflow and
-            .head_branch == "main" and .event == "push" and .status == "completed"
+            .head_branch == "main" and (.event == "push" or .event == "workflow_dispatch") and
+            .status == "completed"
           ' <<< "$run" >/dev/null
           source_commit=$(jq -er .head_sha <<< "$run")
           git merge-base --is-ancestor "$source_commit" "$GITHUB_SHA"

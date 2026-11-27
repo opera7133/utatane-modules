@@ -2,11 +2,17 @@ const container = document.querySelector("#modules");
 const count = document.querySelector("#count");
 const channel = document.querySelector("#channel");
 const search = document.querySelector("#search");
+const sort = document.querySelector("#sort");
 const filters = [...document.querySelectorAll("[data-kind]")];
 const dialog = document.querySelector("#document-dialog");
 const documentTitle = document.querySelector("#document-title");
 const documentContent = document.querySelector("#document-content");
 const documentSource = document.querySelector("#document-source");
+const updateDateFormat = new Intl.DateTimeFormat("ja-JP", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Asia/Tokyo",
+});
 let modules = [];
 let selectedKind = "all";
 let documentRequest = 0;
@@ -250,7 +256,16 @@ function card(module) {
     : module.availability === "instructions-only"
       ? "導入手順のみ"
       : "ダウンロードなし";
-  info.append(element("p", "meta", availability));
+  const meta = element("p", "meta", availability);
+  if (module.updateTime !== null) {
+    const date = element("time", "updated", `${updateDateFormat.format(module.updateTime)} JST`);
+    date.dateTime = module.updatedAt;
+    meta.append(
+      module.delivery === "instructions-only" ? " · 案内更新 " : " · 更新 ",
+      date,
+    );
+  }
+  info.append(meta);
   const credit = element("p", "credit", `${module.upstream.author} · `);
   const licenseURL = rawGitHubURL(module.licenseURL);
   if (licenseURL) {
@@ -317,6 +332,14 @@ function render() {
         .toLocaleLowerCase("ja")
         .includes(term),
   );
+  matching.sort((left, right) => {
+    if (sort.value === "updated") {
+      const leftUpdate = left.updateTime ?? -Infinity;
+      const rightUpdate = right.updateTime ?? -Infinity;
+      if (leftUpdate !== rightUpdate) return rightUpdate - leftUpdate;
+    }
+    return left.displayName.localeCompare(right.displayName, "ja", { numeric: true });
+  });
   container.replaceChildren(...matching.map(card));
   if (!matching.length)
     container.append(element("p", "empty", "該当するモジュールはありません。"));
@@ -324,6 +347,7 @@ function render() {
 }
 
 search.addEventListener("input", render);
+sort.addEventListener("change", render);
 for (const button of filters) {
   button.addEventListener("click", () => {
     selectedKind = button.dataset.kind;
@@ -343,7 +367,10 @@ fetch("./index.json", { cache: "no-store" })
       throw new Error("Invalid catalog");
     if (catalog.channel !== "stable")
       channel.textContent = "検証用の一覧です。正式配布版ではありません。";
-    modules = catalog.modules;
+    modules = catalog.modules.map((module) => {
+      const updateTime = Date.parse(module.updatedAt);
+      return { ...module, updateTime: Number.isFinite(updateTime) ? updateTime : null };
+    });
     render();
   })
   .catch(() => {

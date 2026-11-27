@@ -2,6 +2,7 @@
 """Validate module sources and create an unsigned, local catalog snapshot."""
 
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
@@ -96,6 +97,40 @@ def modules(root=ROOT, check_sources=True):
     return found
 
 
+def module_update_dates(root):
+    if not (root / ".git").exists() or git("rev-parse", "--is-shallow-repository", root=root) != "false":
+        return {}
+    dates = {}
+    for path in (root / "catalog/modules").glob("*.json"):
+        entry = read_json(path)
+        definition = path.relative_to(root).as_posix()
+        if entry["delivery"] == "instructions-only":
+            timestamp = git("log", "--first-parent", "-1", "--format=%ct", "--",
+                            definition, entry["instructions"], root=root)
+        else:
+            version = (entry["version"], entry["revision"])
+            timestamp = ""
+            for record in git("log", "--first-parent", "--format=%ct %H", "--", definition, root=root).splitlines():
+                date, commit = record.split()
+                previous_definition = subprocess.run(
+                    ["git", "-C", str(root), "show", f"{commit}:{definition}"],
+                    capture_output=True, text=True,
+                )
+                if previous_definition.returncode != 0:
+                    # A removed definition ends this run of identical versions.
+                    break
+                try:
+                    previous = json.loads(previous_definition.stdout)
+                except json.JSONDecodeError:
+                    break
+                if (previous.get("version"), previous.get("revision")) != version:
+                    break
+                timestamp = date
+        if timestamp:
+            dates[entry["id"]] = datetime.fromtimestamp(int(timestamp), timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return dates
+
+
 def safe_extract(archive, destination):
     """Only regular files/directories, within a new disposable destination."""
     seen = set()
@@ -182,6 +217,7 @@ def generate(output, packages, root=ROOT, abi_reports=()):
             checked_architectures.setdefault(key, set()).add(architecture)
     if output.exists():
         raise ValueError(f"Output already exists; choose a new snapshot directory: {output}")
+    update_dates = module_update_dates(root)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent, prefix=".catalog-") as temporary:
         staging = Path(temporary) / "snapshot"
@@ -194,6 +230,8 @@ def generate(output, packages, root=ROOT, abi_reports=()):
                 item["windowsFilenames"] = entry["windowsFilenames"]
             if "originalURL" in entry:
                 item["originalURL"] = entry["originalURL"]
+            if entry["id"] in update_dates:
+                item["updatedAt"] = update_dates[entry["id"]]
             instructions = staging / entry["instructions"]
             instructions.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(within(root, entry["instructions"]), instructions)

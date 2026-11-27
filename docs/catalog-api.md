@@ -15,6 +15,8 @@
 成果物を選ぶ際はOS、CPU、ABIを照合します。`architectures` は収録CPU、`verification.nativeABI` は実行確認したCPUです。
 `version` は通常の数字表記のほか、YAYA の upstream 表記（例: `Tc603-2`）を使えます。移植側だけの変更は `revision` を上げて区別します。
 
+モジュールの `updatedAt` は省略可能なRFC 3339の日時です。配布物の版・リビジョンを変更したコミットの日時を記録します。導入手順だけの項目は、案内または項目定義を変更した日時です。Webの更新順はこの値を使い、日本時間で表示します。履歴を取得できない場合は日時を省略し、一覧の末尾に並べます。
+
 `module.json` の `source` と `build` にソース・ビルド条件、`files` に各ファイルのSHA-256を記録します。SHA-256とad-hoc署名は配布元の認証にはなりません。`signed: false` のカタログを信頼済みの自動導入元として扱わないでください。
 
 `windowsFilenames` には、そのモジュールが代わりに使えるWindows DLL名を列挙できます（例: `saori_cpuid.dll`）。Utataneは新しく導入したゴーストのDLL名と照合し、同梱・共通導入版のdylibがない場合にダウンロードを案内します。省略した場合は通常 `id + ".dll"` として照合します。
