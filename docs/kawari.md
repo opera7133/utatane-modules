@@ -20,6 +20,6 @@ ZIP内の`kawari/lib/libkawari.dylib`を`ghost/master/`に置きます。Utatane
 
 UTF-8・Shift_JISの辞書、旧`kawari.ini`、macOS用SAORIに対応します。内蔵SAORIにはUtatane 0.2.17以降が必要です。`getproperty` はUtatane 0.2.22以降と華和梨9.2.0-r5以降の組み合わせで使えます。
 
-9.3.4では、`kawarirc.kis` がなく `kawari.ini` がある場合に華和梨7互換モードで読み込みます。このモードの保存はBOM付きUTF-8です。旧版に戻す可能性がある場合は更新前にセーブデータをバックアップしてください。[上流の互換性の注意](https://github.com/ukatech/kawari/tree/v9.3.4#華和梨-7-のゴーストを動かす-7-互換モード)
+エンジンは9.3.4です。`kawari.ini` の辞書は、従来のmacOS向け互換処理でShift_JISとして読み込みます。
 
 共通導入版SAORIの場所を手動で指定する場合は、`UTATANE_SAORI_ROOT`に格納先の絶対パスを設定してください。再配布時はZIPの`LICENSES/`を同梱してください。
