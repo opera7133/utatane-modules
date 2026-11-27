@@ -70,6 +70,9 @@ let package = Package(
         .target(name: "CKawariNative", path: "Sources/CKawariModule", sources: [
             "KawariBridge.cpp",
             "Vendor/KAWARI/build/src/shiori/kawari_shiori.cpp",
+            "Vendor/KAWARI/build/src/shiori/kawari7_shiori.cpp",
+            "Vendor/KAWARI/build/src/libkawari/kawari7.cpp",
+            "Vendor/KAWARI/build/src/libkawari/kawari7_engine.cpp",
             "Vendor/KAWARI/build/src/libkawari/kawari_engine.cpp",
             "Vendor/KAWARI/build/src/libkawari/kawari_ns.cpp",
             "Vendor/KAWARI/build/src/libkawari/kawari_dict.cpp",
@@ -90,6 +93,7 @@ let package = Package(
             "Vendor/KAWARI/build/src/saori/saori.cpp",
             "KawariSaori.cpp",
             "Vendor/KAWARI/build/src/saori/saori_unique.cpp",
+            "Vendor/KAWARI/build/src/kis/kis7.cpp",
             "Vendor/KAWARI/build/src/kis/kis_echo.cpp",
             "Vendor/KAWARI/build/src/kis/kis_dict.cpp",
             "Vendor/KAWARI/build/src/kis/kis_date.cpp",

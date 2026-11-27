@@ -12,17 +12,17 @@
   },
   "delivery": "binary",
   "license": "MIT",
-  "licenseURL": "https://github.com/ekicyou/pasta/blob/f7518b665769021a06d93e6c8f9b07e91c249113/LICENSE",
+  "licenseURL": "https://github.com/ekicyou/pasta/blob/f9561d35501621c9ec4d6832faace4b97e6629cd/LICENSE",
   "instructions": "docs/pasta.md",
   "limitations": ["古い保存形式と一部の辞書に互換差があります。更新前にバックアップしてください。"],
-  "version": "0.5.1",
+  "version": "0.6.5",
   "revision": 1,
   "abi": "shiori-utf8-v1",
   "minimumOS": "14.0",
   "source": {
     "url": "https://github.com/ekicyou/pasta.git",
     "path": "sources/pasta",
-    "commit": "f7518b665769021a06d93e6c8f9b07e91c249113"
+    "commit": "f9561d35501621c9ec4d6832faace4b97e6629cd"
   },
   "recipe": "recipes/pasta/build.sh",
   "requiredFiles": [

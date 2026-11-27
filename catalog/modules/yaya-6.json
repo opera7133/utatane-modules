@@ -17,17 +17,17 @@
   },
   "delivery": "binary",
   "license": "BSD-3-Clause",
-  "licenseURL": "https://github.com/YAYA-shiori/yaya-shiori/blob/cc7c800bf9f128e011077fe82617f6f40fdbfd66/LICENSE",
+  "licenseURL": "https://github.com/YAYA-shiori/yaya-shiori/blob/ab03004cfc8cb1a6b871c485a5b1ef746ae81ba5/LICENSE",
   "instructions": "docs/yaya-6.md",
   "limitations": ["Utatane 0.2.21以降が必要です。YAYA 5へ戻す前に保存データを確認してください。"],
-  "version": "Tc608-3",
+  "version": "Tc608-6",
   "revision": 1,
   "abi": "shiori-utf8-v1",
   "minimumOS": "14.0",
   "source": {
     "url": "https://github.com/YAYA-shiori/yaya-shiori.git",
     "path": "sources/yaya-6",
-    "commit": "cc7c800bf9f128e011077fe82617f6f40fdbfd66"
+    "commit": "ab03004cfc8cb1a6b871c485a5b1ef746ae81ba5"
   },
   "recipe": "recipes/yaya-6/build.sh",
   "requiredFiles": [

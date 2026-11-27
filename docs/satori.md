@@ -1,6 +1,6 @@
 # 里々
 
-里々Unicode版Mc206-5を元にした、macOS 14以降向けのSHIORIです。更新前にゴーストのセーブデータをバックアップしてください。Unicode版はUTF-8で保存するため、旧版に戻したときに文字化けする場合があります。
+里々Unicode版Mc206-9を元にした、macOS 14以降向けのSHIORIです。更新前にゴーストのセーブデータをバックアップしてください。Unicode版はUTF-8で保存するため、旧版に戻したときに文字化けする場合があります。
 
 ## Utataneで使う
 
@@ -12,7 +12,7 @@
 
 ## 手動で配置する・ゴーストへ同梱する
 
-里々Unicode版 Mc206-5を元にしたmacOS 14以降向けのSHIORIです。ZIPの`satori/lib/libsatori.dylib`を`ghost/master/`へ置き、`descript.txt`に追記します。
+里々Unicode版 Mc206-9を元にしたmacOS 14以降向けのSHIORIです。ZIPの`satori/lib/libsatori.dylib`を`ghost/master/`へ置き、`descript.txt`に追記します。
 
 ```text
 shiori.macos,libsatori.dylib

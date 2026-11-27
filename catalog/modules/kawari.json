@@ -13,17 +13,17 @@
   "originalURL": "https://sourceforge.net/projects/kawari/",
   "delivery": "binary",
   "license": "BSD-2-Clause",
-  "licenseURL": "https://github.com/ukatech/kawari/blob/4de74aeaf99d372aa660378e1b974ed754283da8/LICENSE",
+  "licenseURL": "https://github.com/ukatech/kawari/blob/239b987d31f2b4041f29c72ec0eb178f32d91648/LICENSE",
   "instructions": "docs/kawari.md",
   "limitations": ["UTF-8・Shift_JISの辞書と旧kawari.iniに対応します。"],
-  "version": "9.2.0",
-  "revision": 5,
+  "version": "9.3.4",
+  "revision": 1,
   "abi": "shiori-load-request-unload",
   "minimumOS": "14.0",
   "source": {
     "url": "https://github.com/ukatech/kawari.git",
     "path": "native/Sources/CKawariModule/Vendor/KAWARI",
-    "commit": "4de74aeaf99d372aa660378e1b974ed754283da8"
+    "commit": "239b987d31f2b4041f29c72ec0eb178f32d91648"
   },
   "recipe": "recipes/kawari/build.sh",
   "requiredFiles": [

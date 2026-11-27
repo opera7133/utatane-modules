@@ -24,6 +24,6 @@ shiori,pasta.dll
 
 ## 互換範囲
 
-Pastaの辞書に対応し、LuaJITと標準スクリプトを同梱します。Windows専用の拡張は対象外です。
+Pasta 0.6.5の辞書に対応し、LuaJITと標準スクリプトを同梱します。Windows専用の拡張は対象外です。0.6.5では行末の待ち時間を、行の途中とは別に設定できます。[0.6.5の変更点](https://github.com/ekicyou/pasta/releases/tag/v0.6.5)
 
 0.4.2以前の保存形式は引き継げません。更新前にゴースト内の `profile/pasta/save/` をバックアップしてください。0.5.0以降は一部の辞書の解釈が変わります。[上流の移行案内](https://github.com/ekicyou/pasta/releases/tag/v0.5.0)
