@@ -13,6 +13,14 @@ on:
         type: choice
         options: [staging, stable]
         default: staging
+      staging_run:
+        description: Build run ID for an independently verified preview (stable only)
+        type: string
+        required: false
+      staging_index_sha256:
+        description: SHA-256 of the independently verified preview index
+        type: string
+        required: false
 
 concurrency:
   group: utatane-modules-${{ github.ref }}
@@ -218,6 +226,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment: modules-publish
     permissions:
+      actions: read
       contents: read
     env:
       MODULES_CHANNEL: ${{ inputs.channel || 'staging' }}
@@ -228,6 +237,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           submodules: recursive
           persist-credentials: false
       - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
@@ -238,6 +248,36 @@ jobs:
       - uses: actions/download-artifact@v8
         if: env.MODULES_CHANNEL == 'staging'
         with:
+          name: modules-development-tested
+          path: build/development
+      - name: Check the selected preview build
+        if: env.MODULES_CHANNEL == 'stable' && (inputs.staging_run != '' || inputs.staging_index_sha256 != '')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGING_RUN: ${{ inputs.staging_run }}
+          STAGING_INDEX_SHA256: ${{ inputs.staging_index_sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$STAGING_RUN" =~ ^[0-9]+$ ]]
+          [[ "$STAGING_INDEX_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          workflow_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml" --jq .id)
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$STAGING_RUN")
+          jq -e --arg repository "$GITHUB_REPOSITORY" --argjson workflow "$workflow_id" '
+            .head_repository.full_name == $repository and .workflow_id == $workflow and
+            .head_branch == "main" and .event == "push" and .status == "completed"
+          ' <<< "$run" >/dev/null
+          source_commit=$(jq -er .head_sha <<< "$run")
+          git merge-base --is-ancestor "$source_commit" "$GITHUB_SHA"
+          git diff --quiet "$source_commit" "$GITHUB_SHA" -- . ':(exclude).github/workflows/check.yml'
+          snapshot_job=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$STAGING_RUN/jobs" --jq \
+            '.jobs[] | select(.name == "snapshot" and .conclusion == "success") | .id')
+          [[ "$snapshot_job" =~ ^[0-9]+$ ]]
+      - uses: actions/download-artifact@v8
+        if: env.MODULES_CHANNEL == 'stable' && inputs.staging_run != ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.staging_run }}
           name: modules-development-tested
           path: build/development
       - name: Load signing key
@@ -254,11 +294,19 @@ jobs:
           expected=$(cat catalog/public-key.txt)
           test "$actual" = "$expected"
       - name: Sign or promote the exact tested snapshot
+        env:
+          STAGING_RUN: ${{ inputs.staging_run }}
+          STAGING_INDEX_SHA256: ${{ inputs.staging_index_sha256 }}
         shell: bash
         run: |
           set -euo pipefail
           if [[ "$MODULES_CHANNEL" == stable ]]; then
-            uv run --locked python scripts/fetch_snapshot.py https://dl.wmsci.com/utatane/modules/preview/ build/staging --public-key "$RUNNER_TEMP/catalog-public.pem"
+            if [[ -n "$STAGING_RUN" ]]; then
+              uv run --locked python scripts/sign_catalog.py sign build/development build/staging --private-key "$RUNNER_TEMP/catalog-private.pem" --channel staging
+              printf '%s  build/staging/index.json\n' "$STAGING_INDEX_SHA256" | sha256sum --check
+            else
+              uv run --locked python scripts/fetch_snapshot.py https://dl.wmsci.com/utatane/modules/preview/ build/staging --public-key "$RUNNER_TEMP/catalog-public.pem"
+            fi
             uv run --locked python scripts/sign_catalog.py verify build/staging --public-key "$RUNNER_TEMP/catalog-public.pem" --channel staging
             uv run --locked python scripts/sign_catalog.py promote build/staging build/signed --private-key "$RUNNER_TEMP/catalog-private.pem" --ui-evidence catalog/ui-verification.json
           else
