@@ -2,6 +2,7 @@
 """Exercise the macOS minato SHIORI ABI and a native SAORI in an isolated fixture."""
 import argparse
 import ctypes as C
+from datetime import datetime
 from pathlib import Path
 import subprocess
 import platform
@@ -55,6 +56,7 @@ def main():
         (root / "config.toml").write_text('[characters]\n"湊" = "\\\\0"\n')
         (root / "talks/main.mnt").write_text(
             "OnBoot => {\n    湊: こんにちは\n}\n"
+            "OnClock => {\n    湊: clock=${now.年}/${now.月}/${now.日} ${now.時}:${now.分}\n}\n"
             "OnSaori => {\n    湊: ${saori('echo.dll', '日本語')[0]}\n}\n"
             "OnNewFunctions => {\n    湊: pick=${pick([7])},shuffle=${shuffle([8])[0]},count=${talk_count('OnBoot')}\n}\n"
             "OnDeck => {\n    global save.deck = [1,2]\n    湊: deck-ready\n}\n"
@@ -86,6 +88,13 @@ void *request(void *p, int32_t *n) {
         assert library.loadu(owned(path), len(path)) == 0, "A second load must not overwrite an active ghost"
         response = send("OnBoot")
         assert "Charset: UTF-8\r\n" in response and "こんにちは" in response, response
+        assert "OnGotVirtualTime" not in response, response
+        assert send("OnMinuteChange").startswith("SHIORI/3.0 204"), "An idle minute should not request time from the host"
+        before = datetime.now()
+        response = send("OnClock")
+        after = datetime.now()
+        assert any(f"clock={time.year}/{time.month}/{time.day} {time.hour}:{time.minute}\\e" in response
+                   for time in (before, after)), response
         response = send("OnSaori")
         assert "応答成功" in response, response
         assert "pick=7,shuffle=8,count=1" in send("OnNewFunctions")
@@ -104,7 +113,7 @@ void *request(void *p, int32_t *n) {
             assert size.value == 0
         assert not library.request(owned(b"x"), None)
         assert library.loadu(owned(b"\xff"), 1) == 0
-    print("PASS: minato UTF-8 ABI, native SAORI, unload/reload, duplicate-load guard and invalid inputs")
+    print("PASS: minato UTF-8 ABI, local clock, native SAORI, unload/reload, duplicate-load guard and invalid inputs")
 
 
 if __name__ == "__main__":

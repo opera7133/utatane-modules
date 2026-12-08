@@ -12,17 +12,17 @@
   },
   "delivery": "binary",
   "license": "MIT",
-  "licenseURL": "https://github.com/opera7133/minato/blob/83252789f5f478771492a287ff3f1b3acbfee8ab/LICENSE",
+  "licenseURL": "https://github.com/opera7133/minato/blob/0dcdf2b8ca4231aaf0655132f15ec4ea70b00639/LICENSE",
   "instructions": "docs/minato.md",
   "limitations": ["試験版です。旧版から更新すると一部の台本の動作が変わります。"],
-  "version": "0.5.0",
+  "version": "0.6.0",
   "revision": 1,
   "abi": "shiori-utf8-v1",
   "minimumOS": "14.0",
   "source": {
     "url": "https://github.com/opera7133/minato.git",
     "path": "sources/minato",
-    "commit": "83252789f5f478771492a287ff3f1b3acbfee8ab"
+    "commit": "0dcdf2b8ca4231aaf0655132f15ec4ea70b00639"
   },
   "recipe": "recipes/minato/build.sh",
   "requiredFiles": [

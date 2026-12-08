@@ -1,6 +1,6 @@
 # minato
 
-minatoの台本を使うゴースト向けの、macOS移植版SHIORIです。配布中の0.5.0は試験版です。更新する場合は、下の互換範囲も確認してください。
+minatoの台本を使うゴースト向けの、macOS移植版SHIORIです。配布中の0.6.0は試験版です。更新する場合は、下の互換範囲も確認してください。
 
 ## Utataneで使う
 
@@ -26,6 +26,8 @@ ZIP内の `LICENSES/` も含めて同梱してください。同梱せず共通�
 
 ## 互換範囲
 
-minato 0.5.0の試験版です。0.2系から更新すると一部の台本の動作が変わります。更新前に台本と保存データをバックアップしてください。[上流の互換性の注意](https://github.com/mizuki-yura/minato/releases/tag/v0.3.0)
+0.6.0では `now` と `days_since` がmacOSのローカル時刻とタイムゾーンを使います。[0.6.0の変更点](https://github.com/mizuki-yura/minato/releases/tag/v0.6.0)
+
+0.2系から更新すると一部の台本の動作が変わります。更新前に台本と保存データをバックアップしてください。[上流の互換性の注意](https://github.com/mizuki-yura/minato/releases/tag/v0.3.0)
 
 0.5.0以降は、セリフの直後に `@{` で始まる行を置くと処理ブロックとして読み込みます。既存の台本は上流の構文チェッカーで確認できます。[0.5.0の変更点](https://github.com/mizuki-yura/minato/releases/tag/v0.5.0)

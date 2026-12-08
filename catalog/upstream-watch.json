@@ -23,8 +23,8 @@
     },
     "minato": {
       "branch": "master",
-      "baseline": "82c2453b6ad79ca58c943fdaf2cbae24d0e21194",
-      "baseline_for_source": "83252789f5f478771492a287ff3f1b3acbfee8ab"
+      "baseline": "6df4fcdacad2cb4449e4ddd1a8ed2f9d46cef08d",
+      "baseline_for_source": "0dcdf2b8ca4231aaf0655132f15ec4ea70b00639"
     }
   }
 }
