@@ -21,7 +21,7 @@
   "instructions": "docs/yaya-6.md",
   "limitations": ["Utatane 0.2.21以降が必要です。YAYA 5へ戻す前に保存データを確認してください。"],
   "version": "Tc608-11",
-  "revision": 1,
+  "revision": 2,
   "abi": "shiori-utf8-v1",
   "minimumOS": "14.0",
   "source": {

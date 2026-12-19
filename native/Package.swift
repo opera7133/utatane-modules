@@ -25,6 +25,7 @@ let package = Package(
         .library(name: "saori_ip", type: .dynamic, targets: ["SaoriIPModule"]),
         .library(name: "httpc", type: .dynamic, targets: ["HttpcModule"]),
         .library(name: "mciaudior", type: .dynamic, targets: ["MciAudioModule"]),
+        .library(name: "mciaudio", type: .dynamic, targets: ["MciAudioModule"]),
         .library(name: "wmove", type: .dynamic, targets: ["WmoveModule"]),
         .library(name: "proxy_ex", type: .dynamic, targets: ["ProxyExModule"]),
         .library(name: "playwavsound", type: .dynamic, targets: ["PlayWavSoundModule"]),

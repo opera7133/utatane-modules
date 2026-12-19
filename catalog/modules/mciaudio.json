@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "mciaudio",
+  "displayName": "mciaudio (Native)",
+  "kinds": [
+    "saori"
+  ],
+  "origin": "independent",
+  "upstream": {
+    "url": "https://github.com/opera7133/utatane",
+    "author": "opera7133"
+  },
+  "delivery": "binary",
+  "license": "MIT",
+  "licenseURL": "https://github.com/opera7133/utatane-modules/blob/main/LICENSE",
+  "instructions": "docs/saori.md",
+  "limitations": [
+    "実験対応。load、play、loop、stop は mciaudior と共通の音声処理を利用します。原版との戻り値・再生状態の一致は未検証です。"
+  ],
+  "version": "0.1.0",
+  "revision": 1,
+  "abi": "saori-utf8-v1",
+  "minimumOS": "14.0",
+  "source": {
+    "kind": "local",
+    "path": "native"
+  },
+  "recipe": "recipes/mciaudio/build.sh",
+  "requiredFiles": [
+    "lib/libmciaudio.dylib",
+    "LICENSES/utatane-MIT.txt",
+    "README.md"
+  ]
+}

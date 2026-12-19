@@ -69,7 +69,7 @@ def main():
                 elif identity == "proxy-ex":
                     assert execute("/delim", "|").startswith("SAORI/1.0 204")
                     assert execute("missing.exe").startswith("SAORI/1.0 204")
-                elif identity == "mciaudior":
+                elif identity in {"mciaudio", "mciaudior"}:
                     assert execute("stop").startswith("SAORI/1.0 204")
                 elif identity == "totp-saori":
                     key = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"

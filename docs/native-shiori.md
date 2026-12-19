@@ -47,7 +47,7 @@ YAYA / AYA、里々、華和梨、美坂、灯、忍は共通SAORIブリッジ�
 
 | 名前 | 機能 |
 | --- | --- |
-| `mciaudior.dll` | load、play、loop、stop |
+| `mciaudio.dll（試験版）、mciaudior.dll` | load、play、loop、stop |
 | `wmove.dll` | MOVETO、MOVETO_INSIDE、GET_POSITION、GET_DESKTOP_SIZE |
 | `textcopy2.dll` | macOSのクリップボードへの書き込み |
 | `saori_cpuid.dll` | macOS、CPU、メモリ情報 |

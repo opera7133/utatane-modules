@@ -42,6 +42,13 @@ def main():
     # Rename only the legacy long-width entry points in a disposable build copy.
     # The pinned source and its history stay unchanged.
     if identity in ("yaya", "yaya-6"):
+        # Both POSIX variants use the Utatane host instead of probing another baseware.
+        sysfunc = tree / "Vendor/sysfunc.cpp"
+        code = sysfunc.read_bytes().replace(b"\r\n", b"\n")
+        anchor = b"#if defined(WIN32)\nCValue CSystemFunction::READFMO(CSF_FUNCPARAM &p)"
+        if code.count(anchor) != 1:
+            raise ValueError("YAYA READFMO anchor changed")
+        sysfunc.write_bytes(code.replace(anchor, b'#if defined(POSIX)\n#include "YayaFMO.h"\n#elif defined(WIN32)\n' + anchor.split(b"\n")[1]))
         for filename in ("aya5.cpp", "aya5.h"):
             path = tree / "Vendor" / filename
             raw = path.read_bytes()

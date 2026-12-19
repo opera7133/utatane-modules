@@ -35,6 +35,7 @@ ZIPの`lib/`にあるdylibと`LICENSES/`をゴーストへ含めます。SAORI�
 | kenonoke | `keyword.txt`に沿って語句を分類 |
 | textcopy / textcopy2 / clipcopy | 文字列をクリップボードへコピー |
 | saori-ip | ローカルIPv4アドレスとホスト名を取得 |
+| mciaudio | load、play、loop、stop（試験版、mciaudior と共通の再生処理） |
 | mciaudior | 音声の再生・ループ・停止 |
 | playwavsound | WAVE音声と一部のシステム音を再生 |
 | httpc | Web上のデータを取得・保存。非同期通知にはUtatane 0.2.18以降が必要 |

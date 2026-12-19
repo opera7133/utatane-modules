@@ -28,3 +28,7 @@ YAYA 6 でハッシュや入れ子の変数を保存すると、YAYA 5 へ戻し
 YAYA 6の辞書とmacOS用SAORIに対応します。ワーカーから本体連携のSAORIを使う処理には制限があります。[内蔵SAORIの案内](https://github.com/opera7133/Utatane/blob/main/Docs/Support/Native-SHIORI.md)
 
 SAORIの配置方法は共通の案内を参照してください。[SAORIの導入](saori.md)
+
+### READFMO
+
+対応版のUtatane本体では、栞のメインスレッドから`READFMO()`で起動中ゴーストの一覧を取得できます。`Sakura`と`SakuraUnicode`は共通のUnicode文字列を返します。ホストとの同期通信を使うため、対象はメインスレッドの要求処理中です。

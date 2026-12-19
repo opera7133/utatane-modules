@@ -190,9 +190,10 @@ def main():
                         sound.writeframes(bytes(1600))
                     response = send(["mp3tag.exe", str(audio)], charset)
                     assert "Milliseconds:100|" in response, response
-            elif name == "mciaudior":
+            elif name in {"mciaudio", "mciaudior"}:
                 assert send(["load", "missing.wav"], charset).startswith("SAORI/1.0 204")
-                assert send(["stop"], charset).startswith("SAORI/1.0 204")
+                for command in ("play", "loop", "stop"):
+                    assert send([command], charset).startswith("SAORI/1.0 204")
             else:
                 raise ValueError(f"Unknown native SAORI {name}")
         assert library.unload() == 1

@@ -21,7 +21,7 @@
   "instructions": "docs/yaya.md",
   "limitations": ["YAYA 5が必要なゴースト向けです。macOS用SAORIに対応します。"],
   "version": "Tc574-11",
-  "revision": 4,
+  "revision": 5,
   "abi": "shiori-utf8-v1",
   "minimumOS": "14.0",
   "source": {

@@ -1,3 +1,4 @@
+#include <pthread.h>
 #include "SaoriLibrary.h"
 #include <cstdint>
 #include <cstdlib>
@@ -173,3 +174,21 @@ extern "C" int utatane_yaya_native_saori_unload(const char *path) { return path 
 extern "C" char *utatane_yaya_native_saori_request(const char *path, char *input, long *length) {
     return path ? saori::request(path, input, length) : nullptr;
 }
+
+#ifdef YAYA_MODULE
+extern "C" char *utatane_yaya_read_fmo() {
+    // Only the SHIORI thread owns the synchronous host channel.
+    if (!pthread_main_np() || !saori::internalCallback) return nullptr;
+    constexpr char request[] = "EXECUTE SSTP/1.4\r\nCharset: UTF-8\r\nSender: YAYA\r\nCommand: GetFMO\r\n\r\n";
+    int32_t size = 0;
+    auto *response = static_cast<char *>(saori::internalCallback(request, sizeof(request) - 1, &size));
+    if (!response) return nullptr;
+    std::unique_ptr<char, decltype(&free)> buffer(response, free);
+    if (size < 4 || size > 1000000) return nullptr;
+    std::string wire(response, size);
+    const auto start = wire.find("\r\n\r\n");
+    if (wire.compare(0, 13, "SSTP/1.4 200 ") != 0 || start == std::string::npos ||
+        start + 8 > wire.size() || wire.compare(wire.size() - 4, 4, "\r\n\r\n") != 0) return nullptr;
+    return strdup(wire.substr(start + 4, wire.size() - start - 8).c_str());
+}
+#endif
