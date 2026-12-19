@@ -36,6 +36,16 @@ private func withFixture(_ dictionary: String, _ body: (URL, URL) throws -> Void
     }
 }
 
+@Test func multilineScriptSurvivesWireRoundTrip() throws {
+    try withFixture("$OnBoot\n{\n前半\\n\n後半\nReference9: 台詞\n}") { master, state in
+        let session = try NativeMisakaSession(masterDirectoryURL: master, variableStoreURL: state)
+        let wire = try session.request(request("OnBoot")).serialized()
+        let response = try ShioriMessageParser.parseResponse(wire)
+        #expect(response.value == "前半\\n後半Reference9: 台詞")
+        #expect(response.headers["Reference9"] == nil)
+    }
+}
+
 @Test func arithmetic() throws {
     try withFixture("$OnBoot\n{$value=(1+2)*4}{$value}:{$calc(2^3^2)}") { master, state in
         let session = try NativeMisakaSession(masterDirectoryURL: master, variableStoreURL: state)

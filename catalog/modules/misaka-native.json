@@ -18,7 +18,7 @@
   "instructions": "docs/misaka.md",
   "limitations": ["平文の美坂辞書を扱います。暗号化辞書は対象外です。"],
   "version": "101",
-  "revision": 7,
+  "revision": 8,
   "abi": "shiori-load-request-unload",
   "minimumOS": "14.0",
   "source": {

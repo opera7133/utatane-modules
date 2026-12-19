@@ -156,8 +156,12 @@ public final class NativeMisakaSession: @unchecked Sendable {
             headers: ShioriHeaders([
                 ShioriHeader(name: "Charset", value: "UTF-8"),
                 ShioriHeader(name: "Sender", value: "UtataneMisakaNative"),
-                ShioriHeader(name: "Value", value: value)
-            ] + extraHeaders)
+                // Physical dictionary lines form one script. Explicit SakuraScript
+                // line breaks remain intact inside the SHIORI header.
+                ShioriHeader(name: "Value", value: value.filter { !$0.isNewline })
+            ] + extraHeaders.filter { header in
+                !header.name.contains(where: \.isNewline) && !header.value.contains(where: \.isNewline)
+            })
         )
     }
 
